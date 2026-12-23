@@ -1257,6 +1257,49 @@
     function setBusy(b, label) { busy = b; if (go) { go.disabled = b; go.textContent = b ? (label || 'Reading...') : 'Make my list'; } if (photoBtn) photoBtn.disabled = b; }
     // A YouTube video, or a public photo's web address (Jon 27 Oct 2026: "Use public or approved ohots for now").
     function isYouTube(v) { return /^(https?:\/\/)?((www|m|music)\.)?(youtube\.com\/(watch\?|shorts\/|live\/|embed\/)|youtu\.be\/)/i.test(v.trim()) || /^https:\/\/[^\s]+\.(jpe?g|png|webp)(\?[^\s]*)?$/i.test(v.trim()); }
+    // BB-112 Phase 1 (Jon 20 Dec 2026: "yes"): an Instagram link shows a link to the Reel and a "Tell me"
+    // box. Nothing is read from Instagram yet; the label stays YouTube until Instagram lists work.
+    function isInstagram(v) { return /^(https?:\/\/)?((www|m)\.)?(instagram\.com|instagr\.am)\/(share\/((reels?|p|tv)\/)?|([A-Za-z0-9._]+\/)?(reels?|p|tv)\/)[A-Za-z0-9_-]{5,40}([\/?#]|$)/i.test(v.trim()); }
+    var IG = { heading: 'Instagram lists are almost here.', line: "Instagram links will be working soon. We'll email you the moment they are live.", label: 'Tell me when Instagram links work', button: 'Tell me', thanks: "Thanks. We'll email you when Instagram links are live." };
+    function showInstagram(url, via) {
+      if (!msg) return;
+      track('instagram_paste', { via: via });
+      function draw(link) {
+        setBusy(false);
+        while (msg.firstChild) msg.removeChild(msg.firstChild);
+        msg.hidden = false;
+        var bq = document.createElement('div');
+        bq.style.cssText = 'background:#FFFFFF;border:2px solid #E2E8F0;border-radius:14px;margin:4px 0 16px;max-width:540px;min-width:260px;width:100%;padding:14px 16px';
+        var a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Watch on Instagram'; a.style.cssText = 'color:#14734F;font-weight:800';
+        bq.appendChild(a); msg.appendChild(bq);
+        var h = document.createElement('p'); h.textContent = IG.heading; h.style.cssText = 'margin:0;font-size:21px;line-height:1.25;font-weight:800;color:#1A3C5E'; msg.appendChild(h);
+        var p = document.createElement('p'); p.textContent = IG.line; p.style.cssText = 'margin:6px 0 0;font-size:17px;line-height:1.45;font-weight:400;color:#1A3C5E'; msg.appendChild(p);
+        var f = document.createElement('form'); f.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center';
+        var lab = document.createElement('label'); lab.textContent = IG.label; lab.style.cssText = 'font-size:16px;font-weight:700;width:100%'; lab.htmlFor = 'ig-notify';
+        var box = document.createElement('input'); box.id = 'ig-notify'; box.type = 'email'; box.autocomplete = 'email'; box.placeholder = 'you@example.com'; box.style.cssText = 'flex:1;min-width:0;height:48px;border:2px solid #64748B;border-radius:9999px;padding:0 16px;font-size:16px;color:#1A3C5E';
+        var b = document.createElement('button'); b.type = 'submit'; b.textContent = IG.button; b.style.cssText = 'height:48px;border:0;border-radius:9999px;background:#14734F;color:#FFFFFF;font-size:16px;font-weight:700;padding:0 20px';
+        f.appendChild(lab); f.appendChild(box); f.appendChild(b);
+        var err = document.createElement('p'); err.setAttribute('role', 'alert'); err.hidden = true; err.style.cssText = 'width:100%;margin:4px 0 0;font-size:16px;font-weight:700;color:#B91C1C'; f.appendChild(err);
+        function oops(text) { b.disabled = false; err.textContent = text || "We couldn't save that just now. Please try again in a minute."; err.hidden = false; box.focus(); }
+        f.addEventListener('submit', function (e) {
+          // stopPropagation: this form sits inside the paste form, whose own submit would start the paste again.
+          e.preventDefault(); e.stopPropagation(); var email = (box.value || '').trim();
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { box.focus(); return; }
+          err.hidden = true; b.disabled = true;
+          fetch('/api/list/import', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ waitlist: 'instagram', email: email }) })
+            .then(function (r) { return r.json(); })
+            .then(function (d) { if (d && d.ok) { f.textContent = IG.thanks; track('instagram_waitlist_join', { via: via }); } else { oops(d && d.message); } })
+            .catch(function () { oops(); });
+        });
+        msg.appendChild(f);
+      }
+      // The app counts the paste and answers with the post's address (counts only).
+      setBusy(true);
+      fetch('/api/list/import', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ url: url, visitor: vid() }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { draw(d && d.error === 'needs_input' && d.permalink ? d.permalink : url); })
+        .catch(function () { draw(url); });
+    }
     function poll(id, tries) {
       fetch('/api/list/import?id=' + encodeURIComponent(id), { headers: { Accept: 'application/json' } })
         .then(function (r) { return r.json(); })
@@ -1320,6 +1363,7 @@
       if (busy) return;
       url = (url || '').trim();
       if (!url) { say('Paste a YouTube video link to get started.'); if (input) input.focus(); return; }
+      if (isInstagram(url)) { showInstagram(/^https?:\/\//i.test(url) ? url : 'https://' + url, via); return; }
       if (!isYouTube(url)) { say('Paste a YouTube video link. Photos, TikTok, Instagram and recipe links are coming soon.'); return; }
       setBusy(true, 'Reading...');
       emailed = false;
