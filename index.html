@@ -1260,11 +1260,45 @@
     // BB-112 Phase 1 (Jon 20 Dec 2026: "yes"): an Instagram link shows a link to the Reel and a "Tell me"
     // box. Nothing is read from Instagram yet; the label stays YouTube until Instagram lists work.
     function isInstagram(v) { return /^(https?:\/\/)?((www|m)\.)?(instagram\.com|instagr\.am)\/(share\/((reels?|p|tv)\/)?|([A-Za-z0-9._]+\/)?(reels?|p|tv)\/)[A-Za-z0-9_-]{5,40}([\/?#]|$)/i.test(v.trim()); }
-    var IG = { heading: 'Instagram lists are almost here.', line: "Instagram links will be working soon. We'll email you the moment they are live.", label: 'Tell me when Instagram links work', button: 'Tell me', thanks: "Thanks. We'll email you when Instagram links are live." };
-    function showInstagram(url, via) {
+    var IG = { heading: 'Instagram lists are almost here.', line: "Instagram links will be working soon. We'll email you the moment they are live.", label: 'Tell me when Instagram links work', button: 'Tell me', thanks: "Thanks. We'll email you when Instagram links are live.", whose: 'Whose Reel is this?', hint: 'Type the account name, for example @pinchofyum.', go: 'Make my list' };
+    // BB-112 Phase 2 (Jon 23 Dec 2026: "Auto, then ask"): a Reel link without the account name gets one box.
+    // The answer goes back with the same link as handle; the app checks it again. Copy in IG.hint is a draft for Jon.
+    function cleanHandle(v) { var h = String(v || '').trim().replace(/^@/, '').replace(/^(https?:\/\/)?((www|m)\.)?instagram\.com\//i, '').replace(/[\/?#].*$/, '').toLowerCase(); return /^[a-z0-9._]{1,30}$/.test(h) ? h : ''; }
+    function askWhose(url, via, prior, note) {
       if (!msg) return;
-      track('instagram_paste', { via: via });
-      function draw(link) {
+      setBusy(false);
+      while (msg.firstChild) msg.removeChild(msg.firstChild);
+      msg.hidden = false;
+      var f = document.createElement('form'); f.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;align-items:center';
+      var lab = document.createElement('label'); lab.textContent = IG.whose; lab.htmlFor = 'ig-whose'; lab.style.cssText = 'width:100%;margin:0;font-size:21px;line-height:1.25;font-weight:800;color:#1A3C5E';
+      var hint = document.createElement('p'); hint.id = 'ig-whose-hint'; hint.textContent = IG.hint; hint.style.cssText = 'width:100%;margin:0 0 4px;font-size:17px;line-height:1.45;font-weight:400;color:#1A3C5E';
+      var box = document.createElement('input'); box.id = 'ig-whose'; box.type = 'text'; box.autocomplete = 'off'; box.setAttribute('autocapitalize', 'none'); box.spellcheck = false; box.placeholder = '@account'; box.value = prior ? '@' + prior : ''; box.setAttribute('aria-describedby', 'ig-whose-hint ig-whose-err');
+      box.style.cssText = 'flex:1;min-width:0;height:48px;border:2px solid #64748B;border-radius:9999px;padding:0 16px;font-size:16px;color:#1A3C5E';
+      var b = document.createElement('button'); b.type = 'submit'; b.textContent = IG.go; b.style.cssText = 'height:48px;border:0;border-radius:9999px;background:#14734F;color:#FFFFFF;font-size:16px;font-weight:700;padding:0 20px';
+      var err = document.createElement('p'); err.id = 'ig-whose-err'; err.setAttribute('role', 'alert'); err.style.cssText = 'width:100%;margin:4px 0 0;font-size:16px;font-weight:700;color:#B91C1C'; err.textContent = note || ''; err.hidden = !note;
+      f.appendChild(lab); f.appendChild(hint); f.appendChild(box); f.appendChild(b); f.appendChild(err);
+      f.addEventListener('submit', function (e) {
+        // stopPropagation: this form sits inside the paste form, whose own submit would start the paste again.
+        e.preventDefault(); e.stopPropagation();
+        var h = cleanHandle(box.value);
+        if (!h) { err.textContent = IG.hint; err.hidden = false; box.focus(); return; }
+        start(url, via, h);
+      });
+      msg.appendChild(f);
+      track(note ? 'instagram_handle_not_found' : 'instagram_handle_asked', { via: via });
+      try { box.focus({ preventScroll: true }); } catch (x) {}
+    }
+    // What the app answers for an Instagram paste that is not a list yet: the Phase 1 screen (no token saved), the box,
+    // or the box again with the not-found line. A share link cannot be matched, so it gets the Copy link line only.
+    function igAnswer(d, url, via, handle) {
+      if (d.error === 'needs_input') return showInstagram(d.permalink || url, via);
+      if (d.error === 'needs_handle') return askWhose(url, via, '', '');
+      if (handle) return askWhose(url, via, handle, d.message);
+      setBusy(false); say(d.message);
+    }
+    function showInstagram(link, via) {
+      if (!msg) return;
+      (function draw(link) {
         setBusy(false);
         while (msg.firstChild) msg.removeChild(msg.firstChild);
         msg.hidden = false;
@@ -1292,13 +1326,7 @@
             .catch(function () { oops(); });
         });
         msg.appendChild(f);
-      }
-      // The app counts the paste and answers with the post's address (counts only).
-      setBusy(true);
-      fetch('/api/list/import', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ url: url, visitor: vid() }) })
-        .then(function (r) { return r.json(); })
-        .then(function (d) { draw(d && d.error === 'needs_input' && d.permalink ? d.permalink : url); })
-        .catch(function () { draw(url); });
+      })(link);
     }
     function poll(id, tries) {
       fetch('/api/list/import?id=' + encodeURIComponent(id), { headers: { Accept: 'application/json' } })
@@ -1359,17 +1387,20 @@
       }
     }
     var emailed = false;
-    function start(url, via) {
+    function start(url, via, handle) {
       if (busy) return;
       url = (url || '').trim();
       if (!url) { say('Paste a YouTube video link to get started.'); if (input) input.focus(); return; }
-      if (isInstagram(url)) { showInstagram(/^https?:\/\//i.test(url) ? url : 'https://' + url, via); return; }
-      if (!isYouTube(url)) { say('Paste a YouTube video link. Photos, TikTok, Instagram and recipe links are coming soon.'); return; }
+      // BB-112 Phase 2: an Instagram link goes to the app like a video. The app answers at once with the Phase 1
+      // screen (no token), the account box or a list; the steps show only once the Reel is really being read.
+      var ig = isInstagram(url);
+      if (ig && !/^https?:\/\//i.test(url)) url = 'https://' + url;
+      if (!ig && !isYouTube(url)) { say('Paste a YouTube video link. Photos, TikTok, Instagram and recipe links are coming soon.'); return; }
       setBusy(true, 'Reading...');
       emailed = false;
-      var job = jobId(), began = Date.now(), finished = false, step = 1, offered = false, drawn = '1:false';
-      showProgress(1, false, job, url);
-      track('home_video_submitted', { via: via });
+      var job = jobId(), began = Date.now(), finished = false, step = 1, offered = false, drawn = ig ? '' : '1:false';
+      if (!ig) showProgress(1, false, job, url);
+      track(ig ? 'instagram_paste' : 'home_video_submitted', ig ? { via: via, handle: !!handle } : { via: via });
       function open(d) { if (finished) return; finished = true; showProgress(3, false, job, url); track('home_video_list_ready', { cached: !!d.cached, landing: 'creator' }); location.href = d.list_url; }
       function stop(d) {
         if (finished) return; finished = true;
@@ -1378,11 +1409,13 @@
         fail(d.message);
       }
       // The paste itself: a quick answer (done, limit, not a list) is used; a slow or dropped one is left to the checks.
-      fetch('/api/list/import', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ url: url, visitor: vid(), job: job }) })
+      fetch('/api/list/import', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(handle ? { url: url, visitor: vid(), job: job, handle: handle } : { url: url, visitor: vid(), job: job }) })
         .then(function (r) { return r.json(); })
         .then(function (d) {
+          if (ig && d && !d.ok && (d.error === 'needs_input' || d.error === 'needs_handle' || d.error === 'not_found')) { if (finished) return; finished = true; return igAnswer(d, url, via, handle); }
           if (d && d.ok && d.status === 'done' && d.list_url) return open(d);
-          if (d && !d.ok && d.error !== 'failed') return stop(d);
+          // A Reel is read inside this request, so its failed answer is final; a video's is left to the checks.
+          if (d && !d.ok && (ig || d.error !== 'failed')) return stop(d);
         })
         .catch(function () {});
       function check() {
@@ -1392,6 +1425,9 @@
           .then(function (d) {
             if (finished || !d) return;
             if (d.ok && d.status === 'done' && d.list_url) return open(d);
+            // A Reel's lookup marks its row failed for a moment before the paste answers "not found"; the paste's
+            // own answer decides, so the checks keep going.
+            if (!d.ok && ig && d.error === 'failed') { setTimeout(check, 3000); return; }
             if (!d.ok) return stop(d);
             var waited = Date.now() - began;
             if (d.step && d.step !== step) step = d.step;
