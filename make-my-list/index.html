@@ -68,6 +68,7 @@
     .or2{display:flex;align-items:center;gap:12px;margin:14px 0 2px;font-weight:700;color:#334455;font-size:16px}
     .or2:before,.or2:after{content:'';flex:1;height:2px;background:var(--rule)}
     .upl{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px;min-height:56px;border:2px solid var(--leafdeep);border-radius:999px;background:#fff;color:var(--leafdeep);font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:20px;cursor:pointer}
+    @media (max-width:400px){.upl{font-size:18px;gap:8px}}
     .upl:hover{background:#F7FBF9}.upl:disabled{opacity:.7;cursor:progress}
     .upl:focus-visible{outline:3px solid #6CC59E;outline-offset:2px}
     .upn{margin-top:8px;font-size:16px;color:#334455;line-height:1.45}
@@ -160,7 +161,7 @@
     <button class="btn" type="submit">Make my list</button>
     <p class="msg" role="status" aria-live="polite" hidden></p>
     <div class="or2">or</div>
-    <button class="upl" type="button" data-upload><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16794F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Upload a photo or PDF</button>
+    <button class="upl" type="button" data-upload><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16794F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Upload an image or a PDF</button>
     <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" hidden data-upload-file>
     <p class="upn">A recipe card, a cookbook page, a screenshot from Instagram or TikTok, or a photo of the dish. We read it to make your list and don't keep it. <a href="/privacy">Privacy</a></p>
     <p class="works">Works with YouTube links, photos, screenshots and recipe PDFs. TikTok and Instagram links coming soon.</p>
@@ -252,7 +253,7 @@
   function isYouTube(v) { return /^(https?:\/\/)?((www|m|music)\.)?(youtube\.com\/(watch\?|shorts\/|live\/|embed\/)|youtu\.be\/)/i.test(v.trim()); }
   // BB-112 Phase 1 (Jon 20 Dec 2026: "yes"): Reel, post, TV and share links. Nothing is read from Instagram yet.
   function isInstagram(v) { return /^(https?:\/\/)?((www|m)\.)?(instagram\.com|instagr\.am)\/(share\/((reels?|p|tv)\/)?|([A-Za-z0-9._]+\/)?(reels?|p|tv)\/)[A-Za-z0-9_-]{5,40}([\/?#]|$)/i.test(v.trim()); }
-  var IG = { heading: 'Instagram lists are almost here.', line: "Instagram links will be working soon. We'll email you the moment they are live.", label: 'Tell me when Instagram links work', button: 'Tell me', thanks: "Thanks. We'll email you when Instagram links are live.", whose: 'Whose Reel is this?', hint: 'Type the account name, for example @pinchofyum.', go: 'Make my list' };
+  var IG = { heading: 'Instagram lists are almost here.', line: "Instagram links will be working soon. We'll email you the moment they are live.", label: 'Tell me when Instagram links work', button: 'Tell me', thanks: "Thanks. We'll email you when Instagram links are live.", whose: "The creator's Instagram handle", added: 'Reel link added', hint: "Instagram links don't include the creator's handle. Type it above, for example @chefmaya.", bad: 'Type the handle, for example @chefmaya.', go: 'Make my list', out: "Can't find the handle? Upload a screenshot of the recipe instead" };
   // BB-112 Phase 2 (Jon 23 Dec 2026: "Auto, then ask"): a Reel link without the account name gets one box. The app
   // checks the answer again. IG.hint is a draft line for Jon.
   function cleanHandle(v) { var h = String(v || '').trim().replace(/^@/, '').replace(/^(https?:\/\/)?((www|m)\.)?instagram\.com\//i, '').replace(/[\/?#].*$/, '').toLowerCase(); return /^[a-z0-9._]{1,30}$/.test(h) ? h : ''; }
@@ -269,28 +270,46 @@
     }
     function setBusy(b) { busy = b; go.disabled = b; go.textContent = b ? 'Reading...' : 'Make my list'; }
     function fail(text) { setBusy(false); say(text || "We couldn't read that one just now. Please try again in a minute."); }
+    // While the handle box shows, the paste button above it is hidden so there is one Make my list button; typing a new
+    // link brings it back.
+    function hideGo(on) { go.style.display = on ? 'none' : ''; }
     function askWhose(url, prior, note) {
       setBusy(false);
+      hideGo(true);
+      input.addEventListener('input', function () { hideGo(false); }, { once: true });
       clear(msg); msg.hidden = false;
       var id = 'ig-whose-' + where;
-      var f = document.createElement('form'); f.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;align-items:center';
-      var lab = document.createElement('label'); lab.textContent = IG.whose; lab.htmlFor = id; lab.style.cssText = 'width:100%;margin:0;font-size:21px;line-height:1.25;font-weight:800;color:#1A3C5E';
-      var hint = document.createElement('p'); hint.id = id + '-hint'; hint.textContent = IG.hint; hint.style.cssText = 'width:100%;margin:0 0 4px;font-size:17px;line-height:1.45;font-weight:400;color:#1A3C5E';
-      var box = document.createElement('input'); box.id = id; box.type = 'text'; box.autocomplete = 'off'; box.setAttribute('autocapitalize', 'none'); box.spellcheck = false; box.placeholder = '@account'; box.value = prior ? '@' + prior : ''; box.setAttribute('aria-describedby', id + '-hint ' + id + '-err');
-      box.style.cssText = 'flex:1;width:auto;min-width:0;height:48px;margin:0;border:2px solid #1A3C5E;border-radius:9999px;padding:0 16px;font:inherit;font-size:16px;color:#1A3C5E';
-      var b = document.createElement('button'); b.type = 'submit'; b.textContent = IG.go; b.style.cssText = 'height:48px;border:0;border-radius:9999px;background:#16794F;color:#FFFFFF;font:inherit;font-size:16px;font-weight:700;padding:0 20px;cursor:pointer';
-      var err = document.createElement('p'); err.id = id + '-err'; err.setAttribute('role', 'alert'); err.style.cssText = 'width:100%;margin:4px 0 0;font-size:16px;font-weight:700;color:#B91C1C'; err.textContent = note || ''; err.hidden = !note;
-      f.appendChild(lab); f.appendChild(hint); f.appendChild(box); f.appendChild(b); f.appendChild(err);
+      // The handle row uses the page's own .box label, .box input and .btn styles, so it reads as the next step of the
+      // same box. The hint and the error share one place: an error replaces the hint.
+      var f = document.createElement('form'); f.style.cssText = 'margin:4px 0 0;scroll-margin-bottom:96px';
+      var ok = document.createElement('p'); ok.textContent = '\u2713 ' + IG.added; ok.style.cssText = 'margin:0 0 12px;font-size:16px;font-weight:700;color:#16794F';
+      var lab = document.createElement('label'); lab.textContent = IG.whose; lab.htmlFor = id;
+      var box = document.createElement('input'); box.id = id; box.type = 'text'; box.autocomplete = 'off'; box.setAttribute('autocapitalize', 'none'); box.spellcheck = false; box.placeholder = '@handle'; box.value = prior ? '@' + prior : ''; box.setAttribute('aria-describedby', id + '-hint ' + id + '-err');
+      var b = document.createElement('button'); b.className = 'btn'; b.type = 'submit'; b.textContent = IG.go;
+      var hint = document.createElement('p'); hint.id = id + '-hint'; hint.textContent = IG.hint; hint.hidden = !!note; hint.style.cssText = 'margin:10px 0 0;font-size:17px;line-height:1.45;font-weight:400;color:#1A3C5E';
+      var err = document.createElement('p'); err.id = id + '-err'; err.setAttribute('role', 'alert'); err.style.cssText = 'margin:10px 0 0;font-size:17px;line-height:1.45;font-weight:700;color:#B91C1C'; err.textContent = note || ''; err.hidden = !note;
+      f.appendChild(ok); f.appendChild(lab); f.appendChild(box); f.appendChild(hint); f.appendChild(err); f.appendChild(b);
+      // A way out for a Reel whose name the shopper cannot find: this form's own photo, screenshot or PDF upload.
+      var upload = form.querySelector('[data-upload]');
+      if (upload) {
+        var out = document.createElement('button'); out.type = 'button'; out.textContent = IG.out;
+        out.style.cssText = 'margin-top:6px;min-height:44px;padding:0;border:0;background:none;font:inherit;font-size:16px;font-weight:700;color:#16794F;text-decoration:underline;cursor:pointer;text-align:left';
+        out.addEventListener('click', function () { track('instagram_handle_upload_instead', { via: where }); hideGo(false); upload.click(); });
+        f.appendChild(out);
+      }
       f.addEventListener('submit', function (e) {
         // stopPropagation: this form sits inside the paste form, whose own submit would start the paste again.
         e.preventDefault(); e.stopPropagation();
         var h = cleanHandle(box.value);
-        if (!h) { err.textContent = IG.hint; err.hidden = false; box.focus(); return; }
+        if (!h) { hint.hidden = true; err.textContent = IG.bad; err.hidden = false; box.focus(); return; }
+        hideGo(false);
         start(url, h);
       });
       msg.appendChild(f);
       track(note ? 'instagram_handle_not_found' : 'instagram_handle_asked', { via: where });
       try { box.focus({ preventScroll: true }); } catch (x) {}
+      // Phones: the fixed menu at the bottom must not cover the way-out link (scroll-margin-bottom above).
+      try { f.scrollIntoView({ block: 'nearest' }); } catch (x) {}
     }
     // The app's answer for an Instagram paste that is not a list yet: the Phase 1 screen (no token saved), the box, or
     // the box again with the not-found line. A share link cannot be matched, so it gets the Copy link line only.
@@ -425,7 +444,7 @@
        under 4 MB as it is. */
     var upBtn = form.querySelector('[data-upload]'), upFile = form.querySelector('[data-upload-file]');
     if (!upBtn || !upFile) return;
-    var UP_STEPS = ['Reading your photo or PDF (about 30 seconds)', 'Finding the items at stores (about 1 minute)', 'Your list is ready'];
+    var UP_STEPS = ['Reading your image or PDF (about 30 seconds)', 'Finding the items at stores (about 1 minute)', 'Your list is ready'];
     function upBusy(b) { busy = b; upBtn.disabled = b; go.disabled = b; }
     function upProgress(step) {
       clear(msg); msg.hidden = false;

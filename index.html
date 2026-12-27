@@ -62,6 +62,7 @@
     #ask .ask-out{margin-top:40px}
     #ask .ask-note{margin:14px 4px 0}
     #vid-msg a{font-weight:800}
+    #ig-whose::placeholder{color:#5B6B7B;opacity:1}
     button:disabled{opacity:.65;cursor:default}
     @media (max-width:820px){
      .wrap{padding:0 16px}
@@ -1260,7 +1261,10 @@
     // BB-112 Phase 1 (Jon 20 Dec 2026: "yes"): an Instagram link shows a link to the Reel and a "Tell me"
     // box. Nothing is read from Instagram yet; the label stays YouTube until Instagram lists work.
     function isInstagram(v) { return /^(https?:\/\/)?((www|m)\.)?(instagram\.com|instagr\.am)\/(share\/((reels?|p|tv)\/)?|([A-Za-z0-9._]+\/)?(reels?|p|tv)\/)[A-Za-z0-9_-]{5,40}([\/?#]|$)/i.test(v.trim()); }
-    var IG = { heading: 'Instagram lists are almost here.', line: "Instagram links will be working soon. We'll email you the moment they are live.", label: 'Tell me when Instagram links work', button: 'Tell me', thanks: "Thanks. We'll email you when Instagram links are live.", whose: 'Whose Reel is this?', hint: 'Type the account name, for example @pinchofyum.', go: 'Make my list' };
+    var IG = { heading: 'Instagram lists are almost here.', line: "Instagram links will be working soon. We'll email you the moment they are live.", label: 'Tell me when Instagram links work', button: 'Tell me', thanks: "Thanks. We'll email you when Instagram links are live.", whose: "The creator's Instagram handle", added: 'Reel link added', hint: "Instagram links don't include the creator's handle. Type it above, for example @chefmaya.", bad: 'Type the handle, for example @chefmaya.', go: 'Make my list', out: "Can't find the handle? Upload a screenshot of the recipe instead" };
+    // While the handle box shows, the paste button above it is hidden so there is one Make my list button; typing a new
+    // link brings it back.
+    function hideGo(on) { if (go) go.style.display = on ? 'none' : ''; }
     // BB-112 Phase 2 (Jon 23 Dec 2026: "Auto, then ask"): a Reel link without the account name gets one box.
     // The answer goes back with the same link as handle; the app checks it again. Copy in IG.hint is a draft for Jon.
     function cleanHandle(v) { var h = String(v || '').trim().replace(/^@/, '').replace(/^(https?:\/\/)?((www|m)\.)?instagram\.com\//i, '').replace(/[\/?#].*$/, '').toLowerCase(); return /^[a-z0-9._]{1,30}$/.test(h) ? h : ''; }
@@ -1269,24 +1273,38 @@
       setBusy(false);
       while (msg.firstChild) msg.removeChild(msg.firstChild);
       msg.hidden = false;
-      var f = document.createElement('form'); f.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;align-items:center';
-      var lab = document.createElement('label'); lab.textContent = IG.whose; lab.htmlFor = 'ig-whose'; lab.style.cssText = 'width:100%;margin:0;font-size:21px;line-height:1.25;font-weight:800;color:#1A3C5E';
-      var hint = document.createElement('p'); hint.id = 'ig-whose-hint'; hint.textContent = IG.hint; hint.style.cssText = 'width:100%;margin:0 0 4px;font-size:17px;line-height:1.45;font-weight:400;color:#1A3C5E';
-      var box = document.createElement('input'); box.id = 'ig-whose'; box.type = 'text'; box.autocomplete = 'off'; box.setAttribute('autocapitalize', 'none'); box.spellcheck = false; box.placeholder = '@account'; box.value = prior ? '@' + prior : ''; box.setAttribute('aria-describedby', 'ig-whose-hint ig-whose-err');
-      box.style.cssText = 'flex:1;min-width:0;height:48px;border:2px solid #64748B;border-radius:9999px;padding:0 16px;font-size:16px;color:#1A3C5E';
-      var b = document.createElement('button'); b.type = 'submit'; b.textContent = IG.go; b.style.cssText = 'height:48px;border:0;border-radius:9999px;background:#14734F;color:#FFFFFF;font-size:16px;font-weight:700;padding:0 20px';
-      var err = document.createElement('p'); err.id = 'ig-whose-err'; err.setAttribute('role', 'alert'); err.style.cssText = 'width:100%;margin:4px 0 0;font-size:16px;font-weight:700;color:#B91C1C'; err.textContent = note || ''; err.hidden = !note;
-      f.appendChild(lab); f.appendChild(hint); f.appendChild(box); f.appendChild(b); f.appendChild(err);
+      hideGo(true);
+      if (input) input.addEventListener('input', function () { hideGo(false); }, { once: true });
+      // The handle row copies the paste row above it (same label, field and button styles, same phone stacking), so it
+      // reads as the next step of one box, not a second form. The hint and the error share one place: an error replaces it.
+      var f = document.createElement('form'); f.style.cssText = 'margin:2px 0 0;scroll-margin-bottom:96px';
+      var ok = document.createElement('p'); ok.textContent = '\u2713 ' + IG.added; ok.style.cssText = 'margin:0 0 12px;font-size:16px;font-weight:700;color:#14734F';
+      var lab = document.createElement('label'); lab.textContent = IG.whose; lab.htmlFor = 'ig-whose'; lab.style.cssText = 'display:block;font-size:17px;font-weight:800;color:#1A3C5E'; lab.style.setProperty('margin', '0 0 10px', 'important');
+      // #vid-msg is inset 6px like the label; the row steps back out so its field lines up with the link field above.
+      var row = document.createElement('div'); row.className = 'inputrow'; row.style.margin = '0 -6px';
+      var box = document.createElement('input'); box.className = 'grow'; box.id = 'ig-whose'; box.type = 'text'; box.autocomplete = 'off'; box.setAttribute('autocapitalize', 'none'); box.spellcheck = false; box.placeholder = '@handle'; box.value = prior ? '@' + prior : ''; box.setAttribute('aria-describedby', 'ig-whose-hint ig-whose-err');
+      box.style.cssText = 'flex:1;min-width:0;height:56px;border:2px solid #64748B;border-radius:9999px;padding:0 20px;font-size:18px;color:#1A3C5E;background:#FFFFFF';
+      var b = document.createElement('button'); b.className = 'go'; b.type = 'submit'; b.textContent = IG.go; b.style.cssText = 'height:56px;border:none;border-radius:9999px;background:#14734F;color:#FFFFFF;font-size:19px;font-weight:700;padding:0 28px;white-space:nowrap;cursor:pointer';
+      row.appendChild(box); row.appendChild(b);
+      var hint = document.createElement('p'); hint.id = 'ig-whose-hint'; hint.textContent = IG.hint; hint.hidden = !!note; hint.style.cssText = 'margin:10px 0 0;font-size:17px;line-height:1.45;font-weight:400;color:#1A3C5E';
+      var err = document.createElement('p'); err.id = 'ig-whose-err'; err.setAttribute('role', 'alert'); err.style.cssText = 'margin:10px 0 0;font-size:17px;line-height:1.45;font-weight:700;color:#B91C1C'; err.textContent = note || ''; err.hidden = !note;
+      // A way out for a Reel whose handle the shopper cannot find: the screenshot upload on /make-my-list.
+      var out = document.createElement('a'); out.href = '/make-my-list'; out.textContent = IG.out; out.style.cssText = 'display:inline-block;margin-top:6px;min-height:44px;line-height:1.4;padding:10px 0;font-size:16px;font-weight:700;color:#14734F;text-decoration:underline';
+      out.addEventListener('click', function () { track('instagram_handle_upload_instead', { via: via }); });
+      f.appendChild(ok); f.appendChild(lab); f.appendChild(row); f.appendChild(hint); f.appendChild(err); f.appendChild(out);
       f.addEventListener('submit', function (e) {
         // stopPropagation: this form sits inside the paste form, whose own submit would start the paste again.
         e.preventDefault(); e.stopPropagation();
         var h = cleanHandle(box.value);
-        if (!h) { err.textContent = IG.hint; err.hidden = false; box.focus(); return; }
+        if (!h) { hint.hidden = true; err.textContent = IG.bad; err.hidden = false; box.focus(); return; }
+        hideGo(false);
         start(url, via, h);
       });
       msg.appendChild(f);
       track(note ? 'instagram_handle_not_found' : 'instagram_handle_asked', { via: via });
       try { box.focus({ preventScroll: true }); } catch (x) {}
+      // Phones: the fixed menu at the bottom must not cover the way-out link (scroll-margin-bottom above).
+      try { f.scrollIntoView({ block: 'nearest' }); } catch (x) {}
     }
     // What the app answers for an Instagram paste that is not a list yet: the Phase 1 screen (no token saved), the box,
     // or the box again with the not-found line. A share link cannot be matched, so it gets the Copy link line only.
