@@ -1311,6 +1311,8 @@
     function igAnswer(d, url, via, handle) {
       if (d.error === 'needs_input') return showInstagram(d.permalink || url, via);
       if (d.error === 'needs_handle') return askWhose(url, via, '', '');
+      // no_recipe (27 Dec live test): found and read, but the caption has no recipe and Instagram shares no video.
+      if (d.error === 'no_recipe') { setBusy(false); say(d.message, { href: '/make-my-list', text: 'Upload a screenshot' }); track('instagram_no_recipe', { via: via }); return; }
       if (handle) return askWhose(url, via, handle, d.message);
       setBusy(false); say(d.message);
     }
@@ -1430,7 +1432,7 @@
       fetch('/api/list/import', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(handle ? { url: url, visitor: vid(), job: job, handle: handle } : { url: url, visitor: vid(), job: job }) })
         .then(function (r) { return r.json(); })
         .then(function (d) {
-          if (ig && d && !d.ok && (d.error === 'needs_input' || d.error === 'needs_handle' || d.error === 'not_found')) { if (finished) return; finished = true; return igAnswer(d, url, via, handle); }
+          if (ig && d && !d.ok && (d.error === 'needs_input' || d.error === 'needs_handle' || d.error === 'not_found' || d.error === 'no_recipe')) { if (finished) return; finished = true; return igAnswer(d, url, via, handle); }
           if (d && d.ok && d.status === 'done' && d.list_url) return open(d);
           // A Reel is read inside this request, so its failed answer is final; a video's is left to the checks.
           if (d && !d.ok && (ig || d.error !== 'failed')) return stop(d);
