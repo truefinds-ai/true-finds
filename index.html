@@ -65,9 +65,6 @@
     /* BB-125: the menu's "Video to list" lands in the paste box, so the box shows it. */
     #vid{scroll-margin-top:120px}
     #vid:focus{outline:3px solid #6CC59E;outline-offset:2px}
-    .home-upl{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px;min-height:52px;border:2px solid #14734F;border-radius:9999px;background:#FFFFFF;color:#14734F;font-family:inherit;font-size:18px;font-weight:700;cursor:pointer}
-    .home-upl:hover{background:#F3F8F5}.home-upl:disabled{opacity:.7;cursor:progress}
-    .home-upl:focus-visible{outline:3px solid #6CC59E;outline-offset:2px}
     #ig-whose::placeholder{color:#5B6B7B;opacity:1}
     button:disabled{opacity:.65;cursor:default}
     @media (max-width:820px){
@@ -288,6 +285,10 @@
       .ask-next .ask-save { align-self: stretch; }
       .ask-later { justify-content: center; text-align: center; }
     }
+    .uplink{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:6px;border:0;background:none;color:#14734F;font:inherit;font-size:17px;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+    .uplink:disabled{opacity:.7;cursor:progress}.uplink:focus-visible{outline:3px solid #6CC59E;outline-offset:2px;border-radius:12px}
+    .undr{margin:0;text-align:center;font-size:15px;line-height:22px;color:#334155;text-wrap:balance}
+    .ex{text-wrap:balance}
   </style>
 </head>
 <body>
@@ -320,17 +321,17 @@
   <div>
    <p class="hero-eyebrow" style="margin:0;font-size:20px;line-height:28px;font-weight:800;color:#14734F">Stop pausing the video to write it all down.</p>
    <h1 class="h1" style="margin:22px 0 18px;font-size:58px;line-height:62px;font-weight:800;letter-spacing:-1.2px;color:#1A3C5E">Turn any recipe video into your shopping&nbsp;list.</h1>
-   <p class="hero-sub" style="margin:0 0 26px;font-size:21px;line-height:31px;color:#334155;max-width:560px">Paste a YouTube or Instagram link. TrueFinds lists every ingredient and tool, finds fair prices at stores you can trust, and lets you shop the whole list in one&nbsp;place.</p>
+   <p class="hero-sub" style="margin:0 0 26px;font-size:21px;line-height:31px;color:#334155;max-width:560px">Paste an Instagram or YouTube link. TrueFinds lists every ingredient and tool, finds fair prices at stores you can trust, and lets you shop the whole list in one&nbsp;place.</p>
    <form id="vid-form" novalidate style="background:#FFFFFF;border:2px solid #1A9E6E;border-radius:20px;padding:12px;max-width:600px">
-    <label for="vid" style="display:block;font-size:17px;font-weight:800;color:#1A3C5E;margin:2px 6px 10px">Paste a YouTube or Instagram link</label>
+    <label for="vid" style="display:block;font-size:17px;font-weight:800;color:#1A3C5E;margin:2px 6px 10px">Paste an Instagram or YouTube link</label>
     <div class="inputrow">
-     <input class="grow" id="vid" name="url" type="url" inputmode="url" autocomplete="off" placeholder="YouTube or Instagram link" style="flex:1;min-width:0;height:56px;border:2px solid #64748B;border-radius:9999px;padding:0 20px;font-size:18px;color:#1A3C5E;background:#FFFFFF">
+     <input class="grow" id="vid" name="url" type="url" inputmode="url" autocomplete="off" placeholder="Paste your link here" style="flex:1;min-width:0;height:56px;border:2px solid #64748B;border-radius:9999px;padding:0 20px;font-size:18px;color:#1A3C5E;background:#FFFFFF">
      <button class="go" type="submit" id="vid-go" style="height:56px;border:none;border-radius:9999px;background:#14734F;color:#FFFFFF;font-size:19px;font-weight:700;padding:0 28px;white-space:nowrap;cursor:pointer">Make my list</button>
     </div>
     <p id="vid-msg" role="status" aria-live="polite" hidden style="margin:12px 6px 0;font-size:17px;line-height:25px;font-weight:700;color:#1A3C5E"></p>
-    <button class="home-upl" type="button" id="vid-upload"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14734F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Upload an image or a PDF</button>
+    <button class="uplink" type="button" id="vid-upload"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Upload an image or a PDF</button>
     <input type="file" id="vid-file" accept="image/jpeg,image/png,image/webp,application/pdf" hidden aria-label="Upload an image or a PDF">
-    <p style="margin:10px 6px 2px;font-size:15px;line-height:22px;font-weight:600;color:#334155">Works with YouTube videos, Instagram Reels, photos, screenshots and recipe PDFs. We read your upload to make your list and don't keep it. <a href="/privacy">Privacy</a><br>TikTok and recipe website links coming soon.</p>
+    <p class="undr">TikTok links coming soon. We don't keep your photo or PDF. <a href="/privacy">Privacy</a></p>
    </form>
    <p style="margin:16px 4px 0;font-size:18px;font-weight:700;color:#1A3C5E">Not from a video? <a href="#ask">Ask Sinclair, your shopping agent</a></p>
    <div style="display:flex;flex-wrap:wrap;gap:18px;margin-top:16px;font-size:16px;font-weight:700;color:#1A3C5E">
@@ -536,7 +537,7 @@
   <form id="vid2-form" novalidate style="background:#FFFFFF;border-radius:9999px;padding:8px;max-width:640px;margin:0 auto" class="v4-closing">
    <div class="inputrow">
     <label for="vid2" class="v4-sr">Your video link</label>
-    <input class="grow" id="vid2" type="url" inputmode="url" autocomplete="off" placeholder="YouTube or Instagram link" style="flex:1;min-width:0;height:56px;border:none;border-radius:9999px;padding:0 20px;font-size:18px;color:#1A3C5E">
+    <input class="grow" id="vid2" type="url" inputmode="url" autocomplete="off" placeholder="Paste your link here" style="flex:1;min-width:0;height:56px;border:none;border-radius:9999px;padding:0 20px;font-size:18px;color:#1A3C5E">
     <button class="go" type="submit" style="height:56px;border:none;border-radius:9999px;background:#14734F;color:#FFFFFF;font-size:19px;font-weight:700;padding:0 28px;white-space:nowrap;cursor:pointer">Get the list</button>
    </div>
   </form>
@@ -1266,10 +1267,9 @@
     function setBusy(b, label) { busy = b; if (go) { go.disabled = b; go.textContent = b ? (label || 'Reading...') : 'Make my list'; } if (upBtn) upBtn.disabled = b; }
     // A YouTube video, or a public photo's web address (Jon 27 Oct 2026: "Use public or approved ohots for now").
     function isYouTube(v) { return /^(https?:\/\/)?((www|m|music)\.)?(youtube\.com\/(watch\?|shorts\/|live\/|embed\/)|youtu\.be\/)/i.test(v.trim()) || /^https:\/\/[^\s]+\.(jpe?g|png|webp)(\?[^\s]*)?$/i.test(v.trim()); }
-    // BB-112 Phase 1 (Jon 20 Dec 2026: "yes"): an Instagram link shows a link to the Reel and a "Tell me"
-    // box when no list can be read. Instagram lists work since Phase 2, so the box says so (BB-125, Jon 29 Dec 2026).
+    // An Instagram link is recognized here and read by the app since BB-112 Phase 2, so the box says Instagram (BB-125).
     function isInstagram(v) { return /^(https?:\/\/)?((www|m)\.)?(instagram\.com|instagr\.am)\/(share\/((reels?|p|tv)\/)?|([A-Za-z0-9._]+\/)?(reels?|p|tv)\/)[A-Za-z0-9_-]{5,40}([\/?#]|$)/i.test(v.trim()); }
-    var IG = { heading: 'Instagram lists are almost here.', line: "Instagram links will be working soon. We'll email you the moment they are live.", label: 'Tell me when Instagram links work', button: 'Tell me', thanks: "Thanks. We'll email you when Instagram links are live.", whose: "The creator's Instagram handle", added: 'Reel link added', hint: "Instagram links don't include the creator's handle. Type it above, for example @chefmaya.", bad: 'Type the handle, for example @chefmaya.', go: 'Make my list', out: "Can't find the handle? Upload a screenshot of the recipe instead" };
+    var IG = { line: "We can't read this Reel. Upload a screenshot of the recipe instead.", whose: "The creator's Instagram handle", added: 'Reel link added', hint: "Instagram links don't include the creator's handle. Type it above, for example @chefmaya.", bad: 'Type the handle, for example @chefmaya.', go: 'Make my list', out: "Can't find the handle? Upload a screenshot of the recipe instead" };
     // While the handle box shows, the paste button above it is hidden so there is one Make my list button; typing a new
     // link brings it back.
     function hideGo(on) { if (go) go.style.display = on ? 'none' : ''; }
@@ -1298,7 +1298,7 @@
       var err = document.createElement('p'); err.id = 'ig-whose-err'; err.setAttribute('role', 'alert'); err.style.cssText = 'margin:10px 0 0;font-size:17px;line-height:1.45;font-weight:700;color:#B91C1C'; err.textContent = note || ''; err.hidden = !note;
       // A way out for a Reel whose handle the shopper cannot find: the screenshot upload on /make-my-list.
       var out = document.createElement('a'); out.href = '/make-my-list'; out.textContent = IG.out; out.style.cssText = 'display:inline-block;margin-top:6px;min-height:44px;line-height:1.4;padding:10px 0;font-size:16px;font-weight:700;color:#14734F;text-decoration:underline';
-      out.addEventListener('click', function () { track('instagram_handle_upload_instead', { via: via }); });
+      out.addEventListener('click', function (e) { track('instagram_handle_upload_instead', { via: via }); if (upBtn) { e.preventDefault(); hideGo(false); upBtn.click(); } });
       f.appendChild(ok); f.appendChild(lab); f.appendChild(row); f.appendChild(hint); f.appendChild(err); f.appendChild(out);
       f.addEventListener('submit', function (e) {
         // stopPropagation: this form sits inside the paste form, whose own submit would start the paste again.
@@ -1314,47 +1314,25 @@
       // Phones: the fixed menu at the bottom must not cover the way-out link (scroll-margin-bottom above).
       try { f.scrollIntoView({ block: 'nearest' }); } catch (x) {}
     }
-    // What the app answers for an Instagram paste that is not a list yet: the Phase 1 screen (no token saved), the box,
+    // A Reel we can't read: the line, then this box's own image or PDF upload as the way out (BB-125, Cowork review 29 Dec).
+    function cantRead(text) {
+      setBusy(false); say(text);
+      if (!upBtn || !msg) return;
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Upload a screenshot';
+      b.style.cssText = 'display:block;margin-top:6px;min-height:44px;padding:0;border:0;background:none;font:inherit;font-size:16px;font-weight:700;color:#14734F;text-decoration:underline;cursor:pointer;text-align:left';
+      b.addEventListener('click', function () { upBtn.click(); });
+      msg.appendChild(b);
+    }
+    // What the app answers for an Instagram paste that is not a list yet: the can't-read line with the upload, the box,
     // or the box again with the not-found line. A share link cannot be matched, so it gets the Copy link line only.
     function igAnswer(d, url, via, handle) {
-      if (d.error === 'needs_input') return showInstagram(d.permalink || url, via);
+      // needs_input: Instagram could not be reached at all, so the shopper gets the same way out as an unreadable Reel.
+      if (d.error === 'needs_input') { cantRead(IG.line); track('instagram_unavailable', { via: via }); return; }
       if (d.error === 'needs_handle') return askWhose(url, via, '', '');
       // no_recipe (27 Dec live test): found and read, but the caption has no recipe and Instagram shares no video.
-      if (d.error === 'no_recipe') { setBusy(false); say(d.message, { href: '/make-my-list', text: 'Upload a screenshot' }); track('instagram_no_recipe', { via: via }); return; }
+      if (d.error === 'no_recipe') { cantRead(d.message); track('instagram_no_recipe', { via: via }); return; }
       if (handle) return askWhose(url, via, handle, d.message);
       setBusy(false); say(d.message);
-    }
-    function showInstagram(link, via) {
-      if (!msg) return;
-      (function draw(link) {
-        setBusy(false);
-        while (msg.firstChild) msg.removeChild(msg.firstChild);
-        msg.hidden = false;
-        var bq = document.createElement('div');
-        bq.style.cssText = 'background:#FFFFFF;border:2px solid #E2E8F0;border-radius:14px;margin:4px 0 16px;max-width:540px;min-width:260px;width:100%;padding:14px 16px';
-        var a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Watch on Instagram'; a.style.cssText = 'color:#14734F;font-weight:800';
-        bq.appendChild(a); msg.appendChild(bq);
-        var h = document.createElement('p'); h.textContent = IG.heading; h.style.cssText = 'margin:0;font-size:21px;line-height:1.25;font-weight:800;color:#1A3C5E'; msg.appendChild(h);
-        var p = document.createElement('p'); p.textContent = IG.line; p.style.cssText = 'margin:6px 0 0;font-size:17px;line-height:1.45;font-weight:400;color:#1A3C5E'; msg.appendChild(p);
-        var f = document.createElement('form'); f.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center';
-        var lab = document.createElement('label'); lab.textContent = IG.label; lab.style.cssText = 'font-size:16px;font-weight:700;width:100%'; lab.htmlFor = 'ig-notify';
-        var box = document.createElement('input'); box.id = 'ig-notify'; box.type = 'email'; box.autocomplete = 'email'; box.placeholder = 'you@example.com'; box.style.cssText = 'flex:1;min-width:0;height:48px;border:2px solid #64748B;border-radius:9999px;padding:0 16px;font-size:16px;color:#1A3C5E';
-        var b = document.createElement('button'); b.type = 'submit'; b.textContent = IG.button; b.style.cssText = 'height:48px;border:0;border-radius:9999px;background:#14734F;color:#FFFFFF;font-size:16px;font-weight:700;padding:0 20px';
-        f.appendChild(lab); f.appendChild(box); f.appendChild(b);
-        var err = document.createElement('p'); err.setAttribute('role', 'alert'); err.hidden = true; err.style.cssText = 'width:100%;margin:4px 0 0;font-size:16px;font-weight:700;color:#B91C1C'; f.appendChild(err);
-        function oops(text) { b.disabled = false; err.textContent = text || "We couldn't save that just now. Please try again in a minute."; err.hidden = false; box.focus(); }
-        f.addEventListener('submit', function (e) {
-          // stopPropagation: this form sits inside the paste form, whose own submit would start the paste again.
-          e.preventDefault(); e.stopPropagation(); var email = (box.value || '').trim();
-          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { box.focus(); return; }
-          err.hidden = true; b.disabled = true;
-          fetch('/api/list/import', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ waitlist: 'instagram', email: email }) })
-            .then(function (r) { return r.json(); })
-            .then(function (d) { if (d && d.ok) { f.textContent = IG.thanks; track('instagram_waitlist_join', { via: via }); } else { oops(d && d.message); } })
-            .catch(function () { oops(); });
-        });
-        msg.appendChild(f);
-      })(link);
     }
     function poll(id, tries) {
       fetch('/api/list/import?id=' + encodeURIComponent(id), { headers: { Accept: 'application/json' } })
@@ -1418,12 +1396,12 @@
     function start(url, via, handle) {
       if (busy) return;
       url = (url || '').trim();
-      if (!url) { say('Paste a YouTube or Instagram link to get started.'); if (input) input.focus(); return; }
+      if (!url) { say('Paste an Instagram or YouTube link to get started.'); if (input) input.focus(); return; }
       // BB-112 Phase 2: an Instagram link goes to the app like a video. The app answers at once with the Phase 1
       // screen (no token), the account box or a list; the steps show only once the Reel is really being read.
       var ig = isInstagram(url);
       if (ig && !/^https?:\/\//i.test(url)) url = 'https://' + url;
-      if (!ig && !isYouTube(url)) { say('Paste a YouTube or Instagram link, or upload a photo, screenshot or PDF of the recipe. TikTok and recipe website links are coming soon.'); return; }
+      if (!ig && !isYouTube(url)) { say('Paste an Instagram or YouTube link, or upload a photo, screenshot or PDF of the recipe. TikTok and recipe website links are coming soon.'); return; }
       setBusy(true, 'Reading...');
       emailed = false;
       var job = jobId(), began = Date.now(), finished = false, step = 1, offered = false, drawn = ig ? '' : '1:false';
