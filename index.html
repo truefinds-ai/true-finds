@@ -1410,7 +1410,7 @@
       var job = jobId(), began = Date.now(), finished = false, step = 1, offered = false, drawn = ig ? '' : '1:false';
       if (ig) say('Reading the Reel. This can take a minute or two.'); else showProgress(1, false, job, url);
       track(ig ? 'instagram_paste' : 'home_video_submitted', ig ? { via: via, handle: !!handle } : { via: via });
-      function open(d) { if (finished) return; finished = true; showProgress(3, false, job, url); track('home_video_list_ready', { cached: !!d.cached, landing: 'creator' }); location.href = d.list_url; }
+      function open(d) { if (finished) return; finished = true; showProgress(3, false, job, url); track('home_video_list_ready', ig ? { cached: !!d.cached, landing: 'creator', kind: 'instagram' } : { cached: !!d.cached, landing: 'creator' }); location.href = d.list_url; }
       function stop(d) {
         if (finished) return; finished = true;
         if (d.error === 'limit') { setBusy(false); say(d.message || "You've used this month's free lists.", { href: '/pricing', text: 'See plans' }); track('home_video_limit', {}); return; }
