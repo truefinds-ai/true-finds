@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>How it works: a video becomes your shopping list | TrueFinds</title>
-  <meta name="description" content="Stop pausing the video to write it all down. Paste a YouTube link and TrueFinds puts every ingredient and tool on one list, with fair prices from stores you can trust. Free.">
+  <meta name="description" content="Stop pausing the video to write it all down. Paste an Instagram or YouTube link and TrueFinds puts every ingredient and tool on one list, from stores you can trust. Free.">
   <meta property="og:title" content="How TrueFinds turns a video into your shopping list">
-  <meta property="og:description" content="Paste a YouTube link. Every ingredient and tool lands on one list, with fair prices from stores you can trust.">
+  <meta property="og:description" content="Paste an Instagram or YouTube link. Every ingredient and tool lands on one list, from stores you can trust.">
   <meta property="og:url" content="https://truefinds.ai/how-it-works">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://truefinds.ai/social-card.png">
@@ -62,9 +62,9 @@
     .box input{display:block;width:100%;margin-top:8px;border:2px solid var(--ink);border-radius:999px;padding:0 20px;height:54px;color:var(--ink);font:inherit;font-size:18px;background:#fff}
     .box input::placeholder{color:#556677;opacity:1}
     .box input:focus{outline:3px solid #6CC59E;outline-offset:2px}
+    .box input[hidden]{display:none}
     .btn{display:block;width:100%;margin-top:12px;border:0;cursor:pointer;background:var(--leafdeep);color:#fff;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;text-align:center;border-radius:999px;min-height:56px;padding:12px;font-size:21px}
     .btn:hover{background:#12623F}.btn:disabled{opacity:.7;cursor:progress}
-    .works{margin-top:10px;font-size:16px;color:var(--muted)}
     .msg{margin-top:12px;font-size:17px;line-height:1.45;font-weight:700}
     .ex{display:flex;justify-content:center;align-items:center;min-height:44px;margin-top:6px;text-align:center;font-weight:700;color:var(--leafdeep);text-decoration:underline;text-underline-offset:4px;font-size:18px}
     .trust{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:700;font-size:18px;margin-top:14px}
@@ -102,7 +102,7 @@
     .idea .tg{position:absolute;left:12px;right:12px;bottom:12px;background:#fff;font-weight:700;font-size:17px;line-height:1.3;padding:8px 12px;border-radius:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
     .idea .tg span{color:var(--leafdeep);white-space:nowrap}
     .live{display:inline-flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--leaf);border-radius:999px;padding:10px 18px;font-weight:700;font-size:19px}
-    .live b{background:var(--leafdeep);color:#fff;border-radius:999px;padding:2px 12px;font-size:16px}
+    .live{margin:0 8px 10px 0}.live b{white-space:nowrap;background:var(--leafdeep);color:#fff;border-radius:999px;padding:2px 12px;font-size:16px}
     .soon{margin-top:12px;font-size:18px}
     .kick{margin:0 0 6px;font-weight:700;font-size:15px;letter-spacing:.08em;color:var(--leafdeep)}
     .probs{display:grid;gap:16px}
@@ -144,6 +144,11 @@
       .cr{grid-template-columns:1fr auto;padding:30px 36px}
     }
     @media(prefers-reduced-motion:reduce){.idea img{transition:none}}
+    .uplink{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:6px;border:0;background:none;color:#14734F;font:inherit;font-size:17px;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+    .uplink:disabled{opacity:.7;cursor:progress}.uplink:focus-visible{outline:3px solid #6CC59E;outline-offset:2px;border-radius:12px}
+    .undr{margin:0;text-align:center;font-size:15px;line-height:22px;color:#334155;text-wrap:balance}
+    .ex{text-wrap:balance}
+    @media (max-width:400px){.box label{font-size:17px}}
   </style>
 </head>
 <body>
@@ -164,13 +169,15 @@
   <div>
    <span class="eb">See it. Love it. Get it. Enjoy the moment.</span>
    <h1>How TrueFinds turns a video into<em>your shopping list.</em></h1>
-   <p class="sub">Paste a YouTube link. Every ingredient and tool lands on one list, with fair prices from stores you can trust.</p>
+   <p class="sub">Paste an Instagram or YouTube link. Every ingredient and tool lands on one list, from stores you can trust.</p>
    <form class="box" id="paste" data-form="hero" novalidate>
-    <label for="vid">Paste a YouTube video link</label>
-    <input id="vid" name="url" type="url" inputmode="url" autocomplete="off" placeholder="Paste a YouTube link">
+    <label for="vid">Paste an Instagram or YouTube link</label>
+    <input id="vid" name="url" type="url" inputmode="url" autocomplete="off" placeholder="Paste your link here">
     <button class="btn" type="submit">Make my list</button>
     <p class="msg" role="status" aria-live="polite" hidden></p>
-    <p class="works">Works with YouTube today. Photos, TikTok, Instagram, recipe links and PDFs coming soon.</p>
+    <button class="uplink" type="button" data-upload><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Upload an image or a PDF</button>
+    <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" hidden data-upload-file>
+    <p class="undr">TikTok links coming soon. We don't keep your photo or PDF. <a href="/privacy">Privacy</a></p>
     <a class="ex" href="/c/example-stuffing?preview=pk_Ng1xsqQawx3n4G45zgEchB9J" data-example="hero">No video handy? Try an example list</a>
    </form>
    <div class="trust"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16794F" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Free to ask</span><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16794F" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Free to save</span><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16794F" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Free to buy</span></div>
@@ -208,13 +215,13 @@
   <ol class="steps">
    <li class="step"><h3>Paste the link</h3><p>Copy the link of any cooking, home or holiday video and paste it in the box.</p><div class="fr shopfr"><img class="bg" src="/make-my-list/img/photo-herb-potatoes.webp" alt="" loading="lazy" width="900" height="506"><div class="ov"><img src="/make-my-list/img/screen-paste.webp" alt="The TrueFinds paste box with a YouTube link in it" loading="lazy" width="720" height="371"></div></div></li>
    <li class="step"><h3>Get your list</h3><p>Every item from the video, in one list. Tap off what you already have.</p><div class="fr top"><img src="/make-my-list/img/screen-list.webp" alt="A TrueFinds shopping list with every item checked" loading="lazy" width="720" height="1100"></div></li>
-   <li class="step"><h3>Shop the rest</h3><p>Tap Shop this list. We pick stores with fair prices and clear shipping and returns.</p><div class="fr shopfr"><img class="bg" src="/make-my-list/img/photo-mushrooms.webp" alt="" loading="lazy" width="760" height="428"><div class="ov"><img src="/make-my-list/img/screen-shop.webp" alt="The Save this list and Shop this list buttons" loading="lazy" width="720" height="270"></div></div></li>
+   <li class="step"><h3>Shop the rest</h3><p>Tap Shop this list. We pick stores you can trust, with clear shipping and returns.</p><div class="fr shopfr"><img class="bg" src="/make-my-list/img/photo-mushrooms.webp" alt="" loading="lazy" width="760" height="428"><div class="ov"><img src="/make-my-list/img/screen-shop.webp" alt="The Save this list and Shop this list buttons" loading="lazy" width="720" height="270"></div></div></li>
   </ol>
  </section>
 
  <section aria-labelledby="ideas">
   <h2 id="ideas">Paste a video like these</h2>
-  <p class="lead">Thanksgiving sides, holiday hosting, weeknight dinners. If it's on YouTube, we can turn it into a list. Each of these lists was made from a real recipe video.</p>
+  <p class="lead">Thanksgiving sides, holiday hosting, weeknight dinners. If it's on Instagram or YouTube, we can turn it into a list. Each of these lists was made from a real recipe video.</p>
   <div class="ideas">
    <a class="idea" href="/c/example-stuffing?preview=pk_Ng1xsqQawx3n4G45zgEchB9J" data-example="idea" data-position="1"><img src="/make-my-list/img/photo-bread.webp" alt="" loading="lazy" width="760" height="428"><div class="play"></div><div class="tg">Thanksgiving stuffing <span>See the list</span></div></a>
    <a class="idea" href="/c/example-sheet-pan?preview=pk_6n2ogdANJBL69yXbnFK-ybDK" data-example="idea" data-position="2"><img src="/make-my-list/img/photo-herb-potatoes.webp" alt="" loading="lazy" width="900" height="506"><div class="play"></div><div class="tg">Sheet pan chicken and veggies <span>See the list</span></div></a>
@@ -224,7 +231,7 @@
 
  <section aria-labelledby="stores">
   <p class="kick">HOW WE PICK STORES</p>
-  <h2 id="stores">A fair price, from a store you can trust</h2>
+  <h2 id="stores">The right product, from a store you can trust</h2>
   <div class="cards3">
    <div class="card"><h3>Returns and shipping up front</h3><p>See the return policy, shipping and the order-by date before you click.</p></div>
    <div class="card"><h3>Stores we trust</h3><p>Sinclair, your shopping agent, shows stores that pass our checks. Sponsors do not influence recommendations.</p></div>
@@ -235,7 +242,9 @@
  <section aria-labelledby="what">
   <h2 id="what">What you can paste</h2>
   <span class="live">YouTube videos <b>Live now</b></span>
-  <p class="soon">Coming soon: photos, TikTok, Instagram, recipe links and PDFs.</p>
+  <span class="live">Instagram Reels <b>Live now</b></span>
+  <span class="live">Photos, screenshots and recipe PDFs <b>Live now</b></span>
+  <p class="soon">Coming soon: TikTok links and recipe website links.</p>
  </section>
 
  <section aria-labelledby="faq">
@@ -243,7 +252,7 @@
   <div class="faq">
    <div><h3>Is it free?</h3><p>Yes. Making a list is free, and so is saving it. You only pay the store for what you buy.</p></div>
    <div><h3>Do I need an account?</h3><p>No. Paste a link and your list is ready. Add your email only if you want the list saved.</p></div>
-   <div><h3>Which stores?</h3><p>Stores we trust, including Amazon, with fair prices and clear shipping and return policies.</p></div>
+   <div><h3>Which stores?</h3><p>Stores we trust, including Amazon, with clear shipping and return policies.</p></div>
    <div><h3>Do creators get credit?</h3><p>Yes. Every list credits the video it came from. Creators who join TrueFinds get their own page, their picks on their own links, and earn when you buy.</p></div>
   </div>
  </section>
@@ -255,8 +264,8 @@
  <section class="end" aria-labelledby="again">
   <h2 id="again">Try it with your favorite recipe video</h2>
   <form class="box" data-form="closing" novalidate>
-   <label for="vid2">Paste a YouTube video link</label>
-   <input id="vid2" name="url" type="url" inputmode="url" autocomplete="off" placeholder="Paste a YouTube link">
+   <label for="vid2">Paste an Instagram or YouTube link</label>
+   <input id="vid2" name="url" type="url" inputmode="url" autocomplete="off" placeholder="Paste your link here">
    <button class="btn" type="submit">Make my list</button>
    <p class="msg" role="status" aria-live="polite" hidden></p>
   </form>
@@ -266,8 +275,8 @@
 <footer><div class="wrap"><p class="fdisc">TrueFinds may earn a commission when you buy, at no cost to you. Sponsors do not influence recommendations. <a href="/how-we-earn">How we earn</a></p>&copy; 2026 TrueFinds &middot; <a href="/">truefinds.ai</a> &middot; <a href="/how-we-earn">How we earn</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a> &middot; <a href="/privacy-choices">Your privacy choices</a></div></footer>
 
 <script>
-/* The paste box: the same flow as make-my-list (BB-45), with every event tagged surface "how-it-works" (BB-81).
-   A YouTube link becomes the shopper's own private list. */
+/* The paste box: the same flow as make-my-list (BB-45), Instagram and uploads included (BB-126), with every event tagged
+   surface "how-it-works" (BB-81). A YouTube or Instagram link becomes the shopper's own private list. */
 (function () {
   var SURFACE = 'how-it-works';
   function vid() { try { return localStorage.getItem('tf_visitor_id') || 'anonymous'; } catch (e) { return 'anonymous'; } }
@@ -288,6 +297,12 @@
   var STEPS = ['Reading the video (about 1 minute)', 'Finding the items at stores (about 1 minute)', 'Your list is ready'];
   var busy = false;
   function isYouTube(v) { return /^(https?:\/\/)?((www|m|music)\.)?(youtube\.com\/(watch\?|shorts\/|live\/|embed\/)|youtu\.be\/)/i.test(v.trim()); }
+  // BB-112 Phase 1 (Jon 20 Dec 2026: "yes"): Reel, post, TV and share links. Read by the app since Phase 2.
+  function isInstagram(v) { return /^(https?:\/\/)?((www|m)\.)?(instagram\.com|instagr\.am)\/(share\/((reels?|p|tv)\/)?|([A-Za-z0-9._]+\/)?(reels?|p|tv)\/)[A-Za-z0-9_-]{5,40}([\/?#]|$)/i.test(v.trim()); }
+  var IG = { line: "We can't read this Reel. Upload a screenshot of the recipe instead.", whose: "The creator's Instagram handle", added: 'Reel link added', hint: "Instagram links don't include the creator's handle. Type it above, for example @chefmaya.", bad: 'Type the handle, for example @chefmaya.', go: 'Make my list', out: "Can't find the handle? Upload a screenshot of the recipe instead" };
+  // BB-112 Phase 2 (Jon 23 Dec 2026: "Auto, then ask"): a Reel link without the account name gets one box. The app
+  // checks the answer again. IG.hint is a draft line for Jon.
+  function cleanHandle(v) { var h = String(v || '').trim().replace(/^@/, '').replace(/^(https?:\/\/)?((www|m)\.)?instagram\.com\//i, '').replace(/[\/?#].*$/, '').toLowerCase(); return /^[a-z0-9._]{1,30}$/.test(h) ? h : ''; }
   function jobId() { var a = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(a); return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
   function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
 
@@ -295,12 +310,77 @@
     var input = form.querySelector('input'), go = form.querySelector('button'), msg = form.querySelector('.msg'), where = form.getAttribute('data-form');
     var emailed = false;
     function say(text, link) {
+      var up = form.querySelector('[data-upload]'); if (up) up.style.display = '';
       clear(msg); msg.hidden = !text; if (!text) return;
       msg.appendChild(document.createTextNode(text));
       if (link) { msg.appendChild(document.createTextNode(' ')); var a = document.createElement('a'); a.href = link.href; a.textContent = link.text; msg.appendChild(a); }
     }
     function setBusy(b) { busy = b; go.disabled = b; go.textContent = b ? 'Reading...' : 'Make my list'; }
     function fail(text) { setBusy(false); say(text || "We couldn't read that one just now. Please try again in a minute."); }
+    // While the handle box shows, the paste button above it is hidden so there is one Make my list button; typing a new
+    // link brings it back.
+    function hideGo(on) { go.style.display = on ? 'none' : ''; }
+    function askWhose(url, prior, note) {
+      setBusy(false); say('');
+      hideGo(true);
+      input.addEventListener('input', function () { hideGo(false); }, { once: true });
+      clear(msg); msg.hidden = false;
+      var id = 'ig-whose-' + where;
+      // The handle row uses the page's own .box label, .box input and .btn styles, so it reads as the next step of the
+      // same box. The hint and the error share one place: an error replaces the hint.
+      var f = document.createElement('form'); f.style.cssText = 'margin:4px 0 0;scroll-margin-bottom:96px';
+      var ok = document.createElement('p'); ok.textContent = '\u2713 ' + IG.added; ok.style.cssText = 'margin:0 0 12px;font-size:16px;font-weight:700;color:#16794F';
+      var lab = document.createElement('label'); lab.textContent = IG.whose; lab.htmlFor = id;
+      var box = document.createElement('input'); box.id = id; box.type = 'text'; box.autocomplete = 'off'; box.setAttribute('autocapitalize', 'none'); box.spellcheck = false; box.placeholder = '@handle'; box.value = prior ? '@' + prior : ''; box.setAttribute('aria-describedby', id + '-hint ' + id + '-err');
+      var b = document.createElement('button'); b.className = 'btn'; b.type = 'submit'; b.textContent = IG.go;
+      var hint = document.createElement('p'); hint.id = id + '-hint'; hint.textContent = IG.hint; hint.hidden = !!note; hint.style.cssText = 'margin:10px 0 0;font-size:17px;line-height:1.45;font-weight:400;color:#1A3C5E';
+      var err = document.createElement('p'); err.id = id + '-err'; err.setAttribute('role', 'alert'); err.style.cssText = 'margin:10px 0 0;font-size:17px;line-height:1.45;font-weight:700;color:#B91C1C'; err.textContent = note || ''; err.hidden = !note;
+      f.appendChild(ok); f.appendChild(lab); f.appendChild(box); f.appendChild(hint); f.appendChild(err); f.appendChild(b);
+      // A way out for a Reel whose name the shopper cannot find: this form's own photo, screenshot or PDF upload.
+      var upload = form.querySelector('[data-upload]');
+      if (upload) {
+        var out = document.createElement('button'); out.type = 'button'; out.textContent = IG.out;
+        out.style.cssText = 'margin-top:6px;min-height:44px;padding:0;border:0;background:none;font:inherit;font-size:16px;font-weight:700;color:#16794F;text-decoration:underline;cursor:pointer;text-align:left';
+        out.addEventListener('click', function () { track('instagram_handle_upload_instead', { via: where }); hideGo(false); upload.click(); });
+        f.appendChild(out);
+      }
+      f.addEventListener('submit', function (e) {
+        // stopPropagation: this form sits inside the paste form, whose own submit would start the paste again.
+        e.preventDefault(); e.stopPropagation();
+        var h = cleanHandle(box.value);
+        if (!h) { hint.hidden = true; err.textContent = IG.bad; err.hidden = false; box.focus(); return; }
+        hideGo(false);
+        start(url, h);
+      });
+      msg.appendChild(f);
+      track(note ? 'instagram_handle_not_found' : 'instagram_handle_asked', { via: where });
+      try { box.focus({ preventScroll: true }); } catch (x) {}
+      // Phones: the fixed menu at the bottom must not cover the way-out link (scroll-margin-bottom above).
+      try { f.scrollIntoView({ block: 'nearest' }); } catch (x) {}
+    }
+    // The app's answer for an Instagram paste that is not a list yet: the can't-read line with the upload, the box, or
+    // the box again with the not-found line. A share link cannot be matched, so it gets the Copy link line only.
+    function igAnswer(d, url, handle) {
+      if (d.error === 'needs_handle') return askWhose(url, '', '');
+      // no_recipe (27 Dec live test): found and read, but the caption has no recipe and Instagram shares no video. The
+      // way out is this form's own image or PDF upload.
+      // needs_input: Instagram could not be reached at all, so the shopper gets the same way out as an unreadable Reel.
+      if (d.error === 'no_recipe' || d.error === 'needs_input') {
+        setBusy(false); say(d.error === 'needs_input' ? IG.line : d.message);
+        var upload = form.querySelector('[data-upload]');
+        if (upload) {
+          var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Upload a screenshot';
+          b.style.cssText = 'display:block;margin-top:6px;min-height:44px;padding:0;border:0;background:none;font:inherit;font-size:16px;font-weight:700;color:#16794F;text-decoration:underline;cursor:pointer;text-align:left';
+          b.addEventListener('click', function () { track('instagram_no_recipe_upload', { via: where }); upload.click(); });
+          msg.appendChild(b);
+          upload.style.display = 'none'; // one upload link at a time; say() brings it back
+        }
+        track(d.error === 'needs_input' ? 'instagram_unavailable' : 'instagram_no_recipe', { via: where });
+        return;
+      }
+      if (handle) return askWhose(url, handle, d.message);
+      setBusy(false); say(d.message);
+    }
     function showProgress(step, offerEmail, job, url) {
       clear(msg); msg.hidden = false;
       var bar = document.createElement('div'); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '3'); bar.setAttribute('aria-valuenow', String(step));
@@ -335,36 +415,56 @@
         msg.appendChild(f);
       }
     }
-    function start(url) {
+    function start(url, handle) {
       if (busy) return;
       url = (url || '').trim();
-      if (!url) { say('Paste a YouTube video link to get started.'); input.focus(); return; }
-      if (!isYouTube(url)) { say('Paste a YouTube video link. Photos, TikTok, Instagram and recipe links are coming soon.'); return; }
+      if (!url) { say('Paste an Instagram or YouTube link to get started.'); input.focus(); return; }
+      // BB-112 Phase 2: an Instagram link goes to the app like a video. The app answers at once with the Phase 1
+      // screen (no token), the account box or a list; the steps show only once the Reel is really being read.
+      var ig = isInstagram(url);
+      if (ig && !/^https?:\/\//i.test(url)) url = 'https://' + url;
+      if (!ig && !isYouTube(url)) { say('Paste an Instagram or YouTube link, or upload a photo, screenshot or PDF of the recipe. TikTok and recipe website links are coming soon.'); return; }
       setBusy(true); emailed = false;
-      var job = jobId(), began = Date.now(), finished = false, step = 1, offered = false, drawn = '1:false';
-      showProgress(1, false, job, url);
-      track('home_video_submitted', { via: where });
-      function open(d) { if (finished) return; finished = true; showProgress(3, false, job, url); track('home_video_list_ready', { via: where, state: d.cached ? 'cached' : 'read' }); location.href = d.list_url; }
+      var job = jobId(), began = Date.now(), finished = false, step = 1, offered = false, drawn = ig ? '' : '1:false';
+      if (ig) say('Reading the Reel. This can take a minute or two.'); else showProgress(1, false, job, url);
+      track(ig ? 'instagram_paste' : 'home_video_submitted', ig ? { via: where, handle: !!handle } : { via: where });
+      function open(d) { if (finished) return; finished = true; showProgress(3, false, job, url); track('home_video_list_ready', ig ? { via: where, state: d.cached ? 'cached' : 'read', kind: 'instagram' } : { via: where, state: d.cached ? 'cached' : 'read' }); location.href = d.list_url; }
       function stop(d) {
         if (finished) return; finished = true;
         if (d.error === 'limit') { setBusy(false); say(d.message || "You've used this month's free lists.", { href: '/pricing', text: 'See plans' }); track('home_video_limit', { via: where }); return; }
         if (d.error === 'not_a_list') { setBusy(false); say(d.message || "We didn't find things to buy in that one. Try a recipe, a room or a holiday table."); return; }
         fail(d.message);
       }
-      fetch('/api/list/import', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ url: url, visitor: vid(), job: job }) })
+      fetch('/api/list/import', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(handle ? { url: url, visitor: vid(), job: job, handle: handle } : { url: url, visitor: vid(), job: job }) })
         .then(function (r) { return r.json(); })
         .then(function (d) {
+          if (ig && d && !d.ok && (d.error === 'needs_input' || d.error === 'needs_handle' || d.error === 'not_found' || d.error === 'no_recipe')) { if (finished) return; finished = true; return igAnswer(d, url, handle); }
           if (d && d.ok && d.status === 'done' && d.list_url) return open(d);
-          if (d && !d.ok && d.error !== 'failed') return stop(d);
+          // A Reel is read inside this request, so its failed answer is final; a video's is left to the checks.
+          if (d && !d.ok && (ig || d.error !== 'failed')) return stop(d);
         })
-        .catch(function () {});
+        .catch(function () { dropped = true; });
+      // The checks answer every few seconds while a list is being made. A Reel with no answer at all for about 30 seconds
+      // (a video: 10 minutes, as below) gets a plain message, never an endless "Reading..." (BB-125, Jon 29 Dec 2026).
+      // Counted in ticks, so a phone that slept is not mistaken for a server that stopped answering.
+      var quiet = 0, dropped = false;
+      function watch() {
+        if (finished) return;
+        if (++quiet >= (ig ? 10 : 200)) { finished = true; track('list_no_answer', { via: where, ig: ig }); if (emailed) setBusy(false); else fail(); return; }
+        setTimeout(watch, 3000);
+      }
+      setTimeout(watch, 3000);
       function check() {
         if (finished) return;
         fetch('/api/list/import?job=' + encodeURIComponent(job) + '&url=' + encodeURIComponent(url) + '&visitor=' + encodeURIComponent(vid()), { headers: { Accept: 'application/json' } })
           .then(function (r) { return r.json(); })
           .then(function (d) {
             if (finished || !d) return;
+            quiet = 0;
             if (d.ok && d.status === 'done' && d.list_url) return open(d);
+            // A Reel's lookup marks its row failed for a moment before the paste answers "not found"; the paste's
+            // own answer decides, so the checks keep going, unless that answer was lost on the way.
+            if (!d.ok && ig && d.error === 'failed' && !dropped) { setTimeout(check, 3000); return; }
             if (!d.ok) return stop(d);
             var waited = Date.now() - began;
             if (d.step && d.step !== step) step = d.step;
@@ -379,6 +479,64 @@
       setTimeout(check, 3000);
     }
     form.addEventListener('submit', function (e) { e.preventDefault(); start(input.value); });
+
+    /* Upload a photo, screenshot or recipe PDF (Build Board card "Make my list from a photo, screenshot or recipe PDF",
+       Jon 25 Nov 2026). Read once by the app and never stored. Photos are shrunk in the browser first (longest side
+       2000 px, JPEG), so they stay under the hosting limit for one request (4.5 MB) and send faster; a PDF must be
+       under 4 MB as it is. */
+    var upBtn = form.querySelector('[data-upload]'), upFile = form.querySelector('[data-upload-file]');
+    if (!upBtn || !upFile) return;
+    var UP_STEPS = ['Reading your image or PDF (about 30 seconds)', 'Finding the items at stores (about 1 minute)', 'Your list is ready'];
+    function upBusy(b) { busy = b; upBtn.disabled = b; go.disabled = b; }
+    function upProgress(step) {
+      clear(msg); msg.hidden = false;
+      var ol = document.createElement('ol'); ol.style.cssText = 'list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px';
+      UP_STEPS.forEach(function (t, i) {
+        var li = document.createElement('li'), n = i + 1;
+        li.textContent = (n < step ? '✓ ' : n === step ? '• ' : '') + t;
+        li.style.color = n <= step ? '#1A3C5E' : '#556677';
+        ol.appendChild(li);
+      });
+      msg.appendChild(ol);
+    }
+    function shrink(file) {
+      return new Promise(function (resolve) {
+        var img = new Image(), url = URL.createObjectURL(file);
+        img.onload = function () {
+          var max = 2000, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+          var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url);
+          c.toBlob(function (b) { resolve(b || file); }, 'image/jpeg', 0.85);
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+        img.src = url;
+      });
+    }
+    upBtn.addEventListener('click', function () { if (!busy) upFile.click(); });
+    upFile.addEventListener('change', function () {
+      var file = upFile.files && upFile.files[0];
+      upFile.value = '';
+      if (!file || busy) return;
+      var isPdf = file.type === 'application/pdf';
+      if (!isPdf && !/^image\/(jpeg|png|webp)$/.test(file.type)) { say('Please pick a JPG, PNG or WebP photo, or a PDF.'); return; }
+      if (isPdf && file.size > 4 * 1024 * 1024) { say('Please pick a PDF under 4 MB.'); return; }
+      upBusy(true); upProgress(1);
+      track('upload_submitted', { via: where, kind: isPdf ? 'pdf' : 'photo' });
+      var later = setTimeout(function () { upProgress(2); }, 20000);
+      (isPdf ? Promise.resolve(file) : shrink(file)).then(function (blob) {
+        var fd = new FormData();
+        fd.append('photo', blob, isPdf ? 'recipe.pdf' : 'photo.jpg');
+        fd.append('visitor', vid());
+        return fetch('/api/list/import', { method: 'POST', headers: { Accept: 'application/json' }, body: fd });
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        clearTimeout(later);
+        if (d && d.ok && d.status === 'done' && d.list_url) { upProgress(3); track('upload_list_ready', { via: where, kind: isPdf ? 'pdf' : 'photo' }); location.href = d.list_url; return; }
+        upBusy(false);
+        if (d && d.error === 'limit') { say(d.message || "You've used this month's free lists.", { href: '/pricing', text: 'See plans' }); return; }
+        say((d && d.message) || "We couldn't read that one just now. Please try again in a minute.");
+      }).catch(function () { clearTimeout(later); upBusy(false); say("We couldn't read that one just now. Please try again in a minute."); });
+    });
   }
   Array.prototype.forEach.call(document.querySelectorAll('form[data-form]'), wire);
 })();
