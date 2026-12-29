@@ -40,6 +40,7 @@
     .team2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
     .navlinks{display:flex;gap:28px;align-items:center}
     .inputrow{display:flex;gap:10px}
+    #vid-form input,#vid-form button{font-family:inherit}
     .pair{align-items:stretch}
     .pcard{display:flex;flex-direction:column}
     .pcard .pbtn{margin-top:auto;align-self:flex-start}
@@ -321,7 +322,7 @@
   <div>
    <p class="hero-eyebrow" style="margin:0;font-size:20px;line-height:28px;font-weight:800;color:#14734F">Stop pausing the video to write it all down.</p>
    <h1 class="h1" style="margin:22px 0 18px;font-size:58px;line-height:62px;font-weight:800;letter-spacing:-1.2px;color:#1A3C5E">Turn any recipe video into your shopping&nbsp;list.</h1>
-   <p class="hero-sub" style="margin:0 0 26px;font-size:21px;line-height:31px;color:#334155;max-width:560px">Paste an Instagram or YouTube link. TrueFinds lists every ingredient and tool, finds fair prices at stores you can trust, and lets you shop the whole list in one&nbsp;place.</p>
+   <p class="hero-sub" style="margin:0 0 26px;font-size:21px;line-height:31px;color:#334155;max-width:560px">Every ingredient and tool, at fair prices, in one&nbsp;place.</p>
    <form id="vid-form" novalidate style="background:#FFFFFF;border:2px solid #1A9E6E;border-radius:20px;padding:12px;max-width:600px">
     <label for="vid" style="display:block;font-size:17px;font-weight:800;color:#1A3C5E;margin:2px 6px 10px">Paste an Instagram or YouTube link</label>
     <div class="inputrow">
@@ -1260,6 +1261,7 @@
       if (!msg) return;
       while (msg.firstChild) msg.removeChild(msg.firstChild);
       msg.hidden = !text;
+      if (upBtn) upBtn.style.display = '';
       if (!text) return;
       msg.appendChild(document.createTextNode(text));
       if (link) { msg.appendChild(document.createTextNode(' ')); var a = document.createElement('a'); a.href = link.href; a.textContent = link.text; msg.appendChild(a); }
@@ -1278,7 +1280,7 @@
     function cleanHandle(v) { var h = String(v || '').trim().replace(/^@/, '').replace(/^(https?:\/\/)?((www|m)\.)?instagram\.com\//i, '').replace(/[\/?#].*$/, '').toLowerCase(); return /^[a-z0-9._]{1,30}$/.test(h) ? h : ''; }
     function askWhose(url, via, prior, note) {
       if (!msg) return;
-      setBusy(false);
+      setBusy(false); say('');
       while (msg.firstChild) msg.removeChild(msg.firstChild);
       msg.hidden = false;
       hideGo(true);
@@ -1322,6 +1324,7 @@
       b.style.cssText = 'display:block;margin-top:6px;min-height:44px;padding:0;border:0;background:none;font:inherit;font-size:16px;font-weight:700;color:#14734F;text-decoration:underline;cursor:pointer;text-align:left';
       b.addEventListener('click', function () { upBtn.click(); });
       msg.appendChild(b);
+      upBtn.style.display = 'none'; // one upload link at a time; say() brings it back
     }
     // What the app answers for an Instagram paste that is not a list yet: the can't-read line with the upload, the box,
     // or the box again with the not-found line. A share link cannot be matched, so it gets the Copy link line only.
@@ -1405,7 +1408,7 @@
       setBusy(true, 'Reading...');
       emailed = false;
       var job = jobId(), began = Date.now(), finished = false, step = 1, offered = false, drawn = ig ? '' : '1:false';
-      if (!ig) showProgress(1, false, job, url);
+      if (ig) say('Reading the Reel. This can take a minute or two.'); else showProgress(1, false, job, url);
       track(ig ? 'instagram_paste' : 'home_video_submitted', ig ? { via: via, handle: !!handle } : { via: via });
       function open(d) { if (finished) return; finished = true; showProgress(3, false, job, url); track('home_video_list_ready', { cached: !!d.cached, landing: 'creator' }); location.href = d.list_url; }
       function stop(d) {
@@ -1423,17 +1426,28 @@
           // A Reel is read inside this request, so its failed answer is final; a video's is left to the checks.
           if (d && !d.ok && (ig || d.error !== 'failed')) return stop(d);
         })
-        .catch(function () {});
+        .catch(function () { dropped = true; });
+      // The checks answer every few seconds while a list is being made. A Reel with no answer at all for about 30 seconds
+      // (a video: 10 minutes, as below) gets a plain message, never an endless "Reading..." (BB-125, Jon 29 Dec 2026).
+      // Counted in ticks, so a phone that slept is not mistaken for a server that stopped answering.
+      var quiet = 0, dropped = false;
+      function watch() {
+        if (finished) return;
+        if (++quiet >= (ig ? 10 : 200)) { finished = true; track('list_no_answer', { via: via, ig: ig }); if (emailed) setBusy(false); else fail(); return; }
+        setTimeout(watch, 3000);
+      }
+      setTimeout(watch, 3000);
       function check() {
         if (finished) return;
         fetch('/api/list/import?job=' + encodeURIComponent(job) + '&url=' + encodeURIComponent(url) + '&visitor=' + encodeURIComponent(vid()), { headers: { Accept: 'application/json' } })
           .then(function (r) { return r.json(); })
           .then(function (d) {
             if (finished || !d) return;
+            quiet = 0;
             if (d.ok && d.status === 'done' && d.list_url) return open(d);
             // A Reel's lookup marks its row failed for a moment before the paste answers "not found"; the paste's
-            // own answer decides, so the checks keep going.
-            if (!d.ok && ig && d.error === 'failed') { setTimeout(check, 3000); return; }
+            // own answer decides, so the checks keep going, unless that answer was lost on the way.
+            if (!d.ok && ig && d.error === 'failed' && !dropped) { setTimeout(check, 3000); return; }
             if (!d.ok) return stop(d);
             var waited = Date.now() - began;
             if (d.step && d.step !== step) step = d.step;

@@ -259,6 +259,7 @@
     var input = form.querySelector('input'), go = form.querySelector('button'), msg = form.querySelector('.msg'), where = form.getAttribute('data-form');
     var emailed = false;
     function say(text, link) {
+      var up = form.querySelector('[data-upload]'); if (up) up.style.display = '';
       clear(msg); msg.hidden = !text; if (!text) return;
       msg.appendChild(document.createTextNode(text));
       if (link) { msg.appendChild(document.createTextNode(' ')); var a = document.createElement('a'); a.href = link.href; a.textContent = link.text; msg.appendChild(a); }
@@ -269,7 +270,7 @@
     // link brings it back.
     function hideGo(on) { go.style.display = on ? 'none' : ''; }
     function askWhose(url, prior, note) {
-      setBusy(false);
+      setBusy(false); say('');
       hideGo(true);
       input.addEventListener('input', function () { hideGo(false); }, { once: true });
       clear(msg); msg.hidden = false;
@@ -321,6 +322,7 @@
           b.style.cssText = 'display:block;margin-top:6px;min-height:44px;padding:0;border:0;background:none;font:inherit;font-size:16px;font-weight:700;color:#16794F;text-decoration:underline;cursor:pointer;text-align:left';
           b.addEventListener('click', function () { track('instagram_no_recipe_upload', { via: where }); upload.click(); });
           msg.appendChild(b);
+          upload.style.display = 'none'; // one upload link at a time; say() brings it back
         }
         track(d.error === 'needs_input' ? 'instagram_unavailable' : 'instagram_no_recipe', { via: where });
         return;
@@ -373,7 +375,7 @@
       if (!ig && !isYouTube(url)) { say('Paste an Instagram or YouTube link, or upload a photo, screenshot or PDF of the recipe. TikTok and recipe website links are coming soon.'); return; }
       setBusy(true); emailed = false;
       var job = jobId(), began = Date.now(), finished = false, step = 1, offered = false, drawn = ig ? '' : '1:false';
-      if (!ig) showProgress(1, false, job, url);
+      if (ig) say('Reading the Reel. This can take a minute or two.'); else showProgress(1, false, job, url);
       track(ig ? 'instagram_paste' : 'home_video_submitted', ig ? { via: where, handle: !!handle } : { via: where });
       function open(d) { if (finished) return; finished = true; showProgress(3, false, job, url); track('home_video_list_ready', { via: where, state: d.cached ? 'cached' : 'read' }); location.href = d.list_url; }
       function stop(d) {
@@ -390,17 +392,28 @@
           // A Reel is read inside this request, so its failed answer is final; a video's is left to the checks.
           if (d && !d.ok && (ig || d.error !== 'failed')) return stop(d);
         })
-        .catch(function () {});
+        .catch(function () { dropped = true; });
+      // The checks answer every few seconds while a list is being made. A Reel with no answer at all for about 30 seconds
+      // (a video: 10 minutes, as below) gets a plain message, never an endless "Reading..." (BB-125, Jon 29 Dec 2026).
+      // Counted in ticks, so a phone that slept is not mistaken for a server that stopped answering.
+      var quiet = 0, dropped = false;
+      function watch() {
+        if (finished) return;
+        if (++quiet >= (ig ? 10 : 200)) { finished = true; track('list_no_answer', { via: where, ig: ig }); if (emailed) setBusy(false); else fail(); return; }
+        setTimeout(watch, 3000);
+      }
+      setTimeout(watch, 3000);
       function check() {
         if (finished) return;
         fetch('/api/list/import?job=' + encodeURIComponent(job) + '&url=' + encodeURIComponent(url) + '&visitor=' + encodeURIComponent(vid()), { headers: { Accept: 'application/json' } })
           .then(function (r) { return r.json(); })
           .then(function (d) {
             if (finished || !d) return;
+            quiet = 0;
             if (d.ok && d.status === 'done' && d.list_url) return open(d);
             // A Reel's lookup marks its row failed for a moment before the paste answers "not found"; the paste's
-            // own answer decides, so the checks keep going.
-            if (!d.ok && ig && d.error === 'failed') { setTimeout(check, 3000); return; }
+            // own answer decides, so the checks keep going, unless that answer was lost on the way.
+            if (!d.ok && ig && d.error === 'failed' && !dropped) { setTimeout(check, 3000); return; }
             if (!d.ok) return stop(d);
             var waited = Date.now() - began;
             if (d.step && d.step !== step) step = d.step;
