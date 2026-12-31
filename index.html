@@ -359,13 +359,13 @@
    </div>
    <button type="button" id="watch-btn" style="position:absolute;left:16px;top:24px;display:inline-flex;align-items:center;gap:10px;background:#FFFFFF;color:#1A3C5E;border:none;border-radius:9999px;padding:10px 18px 10px 10px;min-height:44px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.18)"><span style="width:34px;height:34px;border-radius:50%;background:#14734F;display:inline-flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#FFFFFF"></path></svg></span>Watch it work (20 sec)</button>
    <dialog id="watch-dlg" aria-label="How TrueFinds turns a recipe video into a shopping list" style="border:none;border-radius:24px;padding:12px;background:#1A3C5E;max-width:min(360px,92vw)">
-    <video id="watch-vid" src="https://ykrhtfocekcbyvtvopse.supabase.co/storage/v1/object/public/social/videos/2026-11-01/TF_M1_Stuffing_Nov2_v2.mp4" muted playsinline controls preload="none" style="display:block;width:100%;aspect-ratio:9/16;border-radius:16px;background:#000"></video>
+    <video id="watch-vid" src="/img/home/watch-it-work-2026-12.mp4" muted playsinline controls preload="none" style="display:block;width:100%;aspect-ratio:9/16;border-radius:16px;background:#000"></video>
     <button type="button" id="watch-close" style="margin:12px auto 2px;display:block;min-height:44px;padding:0 24px;border:2px solid #FFFFFF;border-radius:9999px;background:transparent;color:#FFFFFF;font-size:17px;font-weight:700;cursor:pointer">Close</button>
    </dialog>
    <script>
     (function(){
      var b=document.getElementById('watch-btn'),d=document.getElementById('watch-dlg'),v=document.getElementById('watch-vid'),c=document.getElementById('watch-close');
-     if(!b||!d||!d.showModal){if(b)b.addEventListener('click',function(){window.open('https://ykrhtfocekcbyvtvopse.supabase.co/storage/v1/object/public/social/videos/2026-11-01/TF_M1_Stuffing_Nov2_v2.mp4','_blank','noopener')});return;}
+     if(!b||!d||!d.showModal){if(b)b.addEventListener('click',function(){window.open('/img/home/watch-it-work-2026-12.mp4','_blank','noopener')});return;}
      b.addEventListener('click',function(){d.showModal();try{v.currentTime=0;v.play()}catch(e){}});
      function shut(){try{v.pause()}catch(e){}d.close()}
      c.addEventListener('click',shut);
